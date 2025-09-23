@@ -1,6 +1,6 @@
 package net.engineeringdigest.journalApp.Service;
 
-import net.engineeringdigest.journalApp.Controller.JournalEntryController;
+import net.engineeringdigest.journalApp.Entity.User;
 import net.engineeringdigest.journalApp.Entity.journalEntry;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +15,8 @@ public class journalEntryService {
 
     @Autowired//di
     private journalEntryRepository journalEntryRepository;
+    @Autowired
+    private UserService userService;
 
     public List<journalEntry> getAll(){
         return journalEntryRepository.findAll();
@@ -25,11 +27,18 @@ public class journalEntryService {
         return journalEntryRepository.findById(id);
     }
     //delte by id
-    public void deleteById(ObjectId id){
+    public void deleteById(ObjectId id, String userName){
+        User user =userService.findByuserName(userName);
+        user.getJournalEntriesOfUser().removeIf(x->x.getId().equals(id));
+        userService.saveUser(user);
         journalEntryRepository.deleteById(id);
     }
 
-    public void saveEntry(journalEntry entry){
+    public void saveEntry(journalEntry entry,String userName){
+        User user =userService.findByuserName(userName);
+        user.getJournalEntriesOfUser().add(entry);
+
         journalEntryRepository.save(entry);
+        userService.saveUserAfterUpdatingEntry(user);//important otherwise entry is added only in list not in database
     }
 }
