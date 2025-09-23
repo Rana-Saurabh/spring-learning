@@ -1,8 +1,10 @@
 package net.engineeringdigest.journalApp.Controller;
 
 
+import net.engineeringdigest.journalApp.Entity.Quotes;
 import net.engineeringdigest.journalApp.Entity.User;
 import net.engineeringdigest.journalApp.JournalEntryRepo.UserEntryRepository;
+import net.engineeringdigest.journalApp.Service.QuoteService;
 import net.engineeringdigest.journalApp.Service.UserService;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,7 +13,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
-import sun.nio.cs.ext.SimpleEUCEncoder;
 
 import java.util.List;
 import java.util.Optional;
@@ -24,10 +25,15 @@ public class UserEntryController {
     UserService userService;
     @Autowired
     UserEntryRepository userRepo;
-    @GetMapping
-    public List<User> getAllEntriesOfUser(){
+    @Autowired
+    QuoteService quoteService;
 
-        return userService.getAllUsers();
+    @GetMapping
+    public String getAllEntriesOfUser(){
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+        Quotes q  = quoteService.getQuote();
+        return "HI" +username+  "here is Quote\n"+q.getAuthor()+" said "+q.getQuote();
     }
 
     @GetMapping("/{id}")
